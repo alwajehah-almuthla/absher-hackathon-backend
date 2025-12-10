@@ -1,0 +1,48 @@
+{
+  "name": "absher-hackathon-backend",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts",
+    "build": "bun build --compile --minify --sourcemap ./src --outfile ./dist --target bun",
+    "start": "NODE_ENV=production bun run src/index.ts",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint --write .",
+    "lint:check": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check --write .",
+    "check:ci": "biome check .",
+    "test": "echo \"No tests yet\" && exit 0",
+    "test:coverage": "echo \"No tests yet\" && exit 0",
+    "validate": "npm run format:check && npm run lint:check && npm run typecheck && npm run build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:check": "drizzle-kit check",
+    "db:push": "drizzle-kit push",
+    "db:up": "drizzle-kit up",
+    "db:down": "drizzle-kit down",
+    "db:validate": "drizzle-kit check"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.1.5",
+    "@scalar/hono-api-reference": "^0.9.28",
+    "date-fns": "^4.1.0",
+    "dotenv": "^17.2.3",
+    "dotenv-expand": "^12.0.3",
+    "drizzle-kit": "^0.31.8",
+    "drizzle-orm": "^0.45.0",
+    "drizzle-zod": "^0.8.3",
+    "hono": "^4.10.8",
+    "hono-pino": "^0.10.3",
+    "pg": "^8.16.3",
+    "pino-pretty": "^13.1.3",
+    "stoker": "^2.0.1",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.4",
+    "@types/bun": "latest",
+    "tsc-alias": "^1.8.16",
+    "tsx": "^4.20.5"
+  }
+}

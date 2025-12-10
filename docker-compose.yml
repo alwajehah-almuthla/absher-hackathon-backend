@@ -1,0 +1,91 @@
+# Modern Docker Compose - No version field needed (2025 best practice)
+services:
+  postgres:
+    image: postgres:15-alpine  # Specific version tag, not "latest"
+    container_name: absher-hackathon-postgres
+    user: postgres  # Run as non-root user
+    environment:
+      POSTGRES_DB: absher_hackathon
+      POSTGRES_USER: absher_hackathon_user
+      POSTGRES_PASSWORD: absher_hackathon_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"  # Enhanced security
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U absher_hackathon_user -d absher_hackathon"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 5s  # Fast checks during startup
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+
+  backend:
+    build: .
+    container_name: absher-hackathon-backend
+    ports:
+      - "3333:3333"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_URL: postgresql://absher_hackathon_user:absher_hackathon_password@postgres:5432/absher_hackathon
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional: pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: absher-hackathon-pgadmin
+    user: "5050:5050"  # Non-root user
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@absher-hackathon.local
+      PGADMIN_DEFAULT_PASSWORD: admin_password
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.25'
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/misc/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    profiles:
+      - tools  # Optional service, start with: docker compose --profile tools up
+
+volumes:
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
